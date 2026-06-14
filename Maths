@@ -1,0 +1,115 @@
+from manim_imports_ext import *
+2	+
+3	+
+4	+
+class DistributeZoom(InteractiveScene):
+5	+
+    def construct(self):
+6	+
+        # Add frames
+7	+
+        frames = Square(side_length=6).replicate(2)
+8	+
+        frames.arrange(RIGHT, buff=1.5)
+9	+
+        frames.set_stroke(WHITE, 2)
+10	+
+        left_frame, right_frame = frames
+11	+
+12	+
+        self.add(left_frame)
+13	+
+14	+
+        # Add zoom arrows
+15	+
+        small_left = left_frame.copy()
+16	+
+        small_left.scale(1 / 16)
+17	+
+        corner_arrows = VGroup(
+18	+
+            Arrow(left_frame.get_corner(vect), left_frame.get_center(), buff=0.3, thickness=8)
+19	+
+            for vect in compass_directions(4, DL)
+20	+
+        )
+21	+
+        corner_arrows.set_color(TEAL)
+22	+
+        zoom_label = Tex(R"\times 16", font_size=72)
+23	+
+        zoom_label.move_to(corner_arrows[:2])
+24	+
+25	+
+        self.play(
+26	+
+            *map(GrowArrow, corner_arrows),
+27	+
+            TransformFromCopy(left_frame, small_left),
+28	+
+            Write(zoom_label)
+29	+
+        )
+30	+
+        self.wait()
+31	+
+32	+
+        # Distributed
+33	+
+        corner_squares = Square(side_length=2).replicate(4)
+34	+
+        for corner, square in zip(compass_directions(4, DL), corner_squares):
+35	+
+            square.move_to(right_frame, corner)
+36	+
+37	+
+        rot_arrows = VGroup(
+38	+
+            Arrow(s2, s1, buff=0.1, thickness=5, fill_color=TEAL)
+39	+
+            for s1, s2 in adjacent_pairs(corner_squares)
+40	+
+        )
+41	+
+42	+
+        two_x_labels = VGroup(
+43	+
+            Tex(R"\times 2").next_to(arrow, np.round(rotate_vector(arrow.get_vector(), 90 * DEG)), buff=0)
+44	+
+            for arrow in rot_arrows
+45	+
+        )
+46	+
+47	+
+        corner_arrow_ghosts = corner_arrows.copy().set_fill(opacity=0.35)
+48	+
+        zoom_label_ghost = zoom_label.copy().set_fill(opacity=0.35)
+49	+
+50	+
+        self.add(corner_arrow_ghosts)
+51	+
+        self.add(zoom_label_ghost)
+52	+
+        self.remove(zoom_label)
+53	+
+        self.play(
+54	+
+            small_left.animate.set_stroke(opacity=0.35),
+55	+
+            FadeIn(right_frame),
+56	+
+            ReplacementTransform(corner_arrows, rot_arrows),
+57	+
+            *(
+58	+
+                FadeTransform(zoom_label.copy(), two_x_label)
+59	+
+                for two_x_label in two_x_labels
+60	+
+            ),
+61	+
+            run_time=2
+62	+
+        )
+63	+
+        self.wait()
